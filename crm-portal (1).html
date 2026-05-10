@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>פורטל מיישמים — FixDigital CRM</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: #f5f4f0;
+    min-height: 100vh;
+    color: #1a1a1a;
+  }
+  /* Sidebar */
+  .sidebar {
+    width: 240px;
+    background: #1a1a1a;
+    min-height: 100vh;
+    position: fixed;
+    top: 0; right: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 24px 0;
+  }
+  .sidebar-logo {
+    padding: 0 20px 24px;
+    border-bottom: 1px solid #333;
+  }
+  .sidebar-logo h1 { font-size: 16px; font-weight: 700; color: #fff; }
+  .sidebar-logo p { font-size: 12px; color: #888; margin-top: 2px; }
+  .nav-section { padding: 20px 12px 0; }
+  .nav-label { font-size: 10px; color: #666; letter-spacing: 0.08em; text-transform: uppercase; padding: 0 8px; margin-bottom: 6px; }
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 10px;
+    border-radius: 8px;
+    color: #999;
+    font-size: 14px;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s;
+    margin-bottom: 2px;
+  }
+  .nav-item:hover { background: #2a2a2a; color: #fff; }
+  .nav-item.active { background: #6366f1; color: #fff; }
+  .nav-item .icon { font-size: 16px; width: 20px; text-align: center; }
+  .badge {
+    margin-right: auto;
+    background: #6366f1;
+    color: #fff;
+    font-size: 11px;
+    padding: 2px 7px;
+    border-radius: 10px;
+    font-weight: 600;
+  }
+  .nav-item.active .badge { background: rgba(255,255,255,0.25); }
+
+  /* Main */
+  .main {
+    margin-right: 240px;
+    padding: 32px;
+    min-height: 100vh;
+  }
+  .page-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 28px;
+  }
+  .page-header h2 { font-size: 22px; font-weight: 600; }
+  .page-header p { font-size: 14px; color: #888; margin-top: 3px; }
+  .new-link-btn {
+    background: #1a1a1a;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 18px;
+    font-size: 14px;
+    font-weight: 500;
+    font-family: inherit;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    transition: background 0.15s;
+  }
+  .new-link-btn:hover { background: #333; }
+
+  /* Stats */
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 28px; }
+  .stat-card {
+    background: #fff;
+    border: 1px solid #e8e6e0;
+    border-radius: 12px;
+    padding: 20px;
+  }
+  .stat-card .label { font-size: 12px; color: #888; margin-bottom: 8px; }
+  .stat-card .value { font-size: 28px; font-weight: 700; color: #1a1a1a; }
+  .stat-card .sub { font-size: 12px; color: #22c55e; margin-top: 4px; }
+
+  /* Table */
+  .table-card {
+    background: #fff;
+    border: 1px solid #e8e6e0;
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .table-toolbar {
+    padding: 16px 20px;
+    border-bottom: 1px solid #f0ede8;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .search-box {
+    flex: 1;
+    border: 1px solid #e8e6e0;
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-size: 13px;
+    font-family: inherit;
+    outline: none;
+    background: #fafaf8;
+    color: #1a1a1a;
+    transition: border-color 0.15s;
+  }
+  .search-box:focus { border-color: #6366f1; }
+  .filter-btn {
+    border: 1px solid #e8e6e0;
+    background: #fff;
+    border-radius: 8px;
+    padding: 8px 14px;
+    font-size: 13px;
+    font-family: inherit;
+    cursor: pointer;
+    color: #555;
+    transition: border-color 0.15s;
+  }
+  .filter-btn:hover { border-color: #6366f1; color: #6366f1; }
+  table { width: 100%; border-collapse: collapse; }
+  thead th {
+    padding: 12px 20px;
+    text-align: right;
+    font-size: 12px;
+    font-weight: 500;
+    color: #888;
+    border-bottom: 1px solid #f0ede8;
+    white-space: nowrap;
+  }
+  tbody tr { border-bottom: 1px solid #f9f8f5; transition: background 0.1s; cursor: pointer; }
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: #fafaf8; }
+  tbody td { padding: 14px 20px; font-size: 14px; color: #1a1a1a; vertical-align: middle; }
+  .business-name { font-weight: 500; }
+  .business-type { font-size: 12px; color: #888; margin-top: 2px; }
+  .status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 500;
+  }
+  .status-new { background: #fef3c7; color: #92400e; }
+  .status-review { background: #dbeafe; color: #1e40af; }
+  .status-done { background: #dcfce7; color: #166534; }
+  .dot-status { width: 6px; height: 6px; border-radius: 50%; }
+  .dot-new { background: #f59e0b; }
+  .dot-review { background: #3b82f6; }
+  .dot-done { background: #22c55e; }
+  .action-btn {
+    border: 1px solid #e8e6e0;
+    background: #fff;
+    border-radius: 6px;
+    padding: 6px 12px;
+    font-size: 12px;
+    font-family: inherit;
+    cursor: pointer;
+    color: #555;
+    transition: all 0.15s;
+  }
+  .action-btn:hover { border-color: #6366f1; color: #6366f1; }
+  .action-btn.primary { background: #6366f1; border-color: #6366f1; color: #fff; }
+  .action-btn.primary:hover { background: #4f52d4; }
+
+  /* Panel overlay */
+  .panel-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.3);
+    z-index: 100;
+    align-items: stretch;
+    justify-content: flex-end;
+  }
+  .panel-overlay.open { display: flex; }
+  .panel {
+    width: 520px;
+    background: #fff;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .panel-header {
+    padding: 20px 24px;
+    border-bottom: 1px solid #f0ede8;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .panel-header h3 { font-size: 17px; font-weight: 600; }
+  .close-btn {
+    width: 32px; height: 32px;
+    border-radius: 6px;
+    border: 1px solid #e8e6e0;
+    background: #fff;
+    cursor: pointer;
+    font-size: 18px;
+    color: #888;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .panel-body { flex: 1; overflow-y: auto; padding: 24px; }
+  .panel-section { margin-bottom: 24px; }
+  .panel-section h4 { font-size: 12px; color: #888; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 12px; }
+  .pipeline-stages { display: flex; flex-direction: column; gap: 8px; }
+  .stage {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    background: #f9f8f5;
+    border-radius: 8px;
+    font-size: 14px;
+  }
+  .stage-num {
+    width: 24px; height: 24px;
+    border-radius: 50%;
+    background: #6366f1;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .fields-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .field-item {
+    padding: 8px 12px;
+    background: #f9f8f5;
+    border-radius: 6px;
+    font-size: 13px;
+    color: #444;
+  }
+  .automation-list { display: flex; flex-direction: column; gap: 8px; }
+  .automation-item {
+    padding: 10px 14px;
+    border: 1px solid #e8e6e0;
+    border-radius: 8px;
+    font-size: 13px;
+    color: #555;
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .auto-icon { color: #6366f1; font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+  .panel-footer {
+    padding: 16px 24px;
+    border-top: 1px solid #f0ede8;
+    display: flex;
+    gap: 10px;
+  }
+  .copy-btn {
+    flex: 1;
+    padding: 11px;
+    border: 1px solid #e8e6e0;
+    border-radius: 8px;
+    background: #fff;
+    font-size: 14px;
+    font-family: inherit;
+    cursor: pointer;
+    color: #555;
+    font-weight: 500;
+    transition: all 0.15s;
+  }
+  .copy-btn:hover { border-color: #6366f1; color: #6366f1; }
+  .done-btn-panel {
+    flex: 1;
+    padding: 11px;
+    border: none;
+    border-radius: 8px;
+    background: #1a1a1a;
+    color: #fff;
+    font-size: 14px;
+    font-family: inherit;
+    cursor: pointer;
+    font-weight: 500;
+    transition: background 0.15s;
+  }
+  .done-btn-panel:hover { background: #333; }
+</style>
+</head>
+<body>
+
+<!-- Sidebar -->
+<div class="sidebar">
+  <div class="sidebar-logo">
+    <h1>FixDigital CRM</h1>
+    <p>פורטל מיישמים</p>
+  </div>
+  <div class="nav-section">
+    <div class="nav-label">תפריט</div>
+    <div class="nav-item active">
+      <span class="icon">📋</span>
+      אפיונים
+      <span class="badge">3</span>
+    </div>
+    <div class="nav-item">
+      <span class="icon">🔗</span>
+      לינקים לשליחה
+    </div>
+    <div class="nav-item">
+      <span class="icon">📊</span>
+      סטטיסטיקות
+    </div>
+    <div class="nav-item">
+      <span class="icon">⚙️</span>
+      הגדרות
+    </div>
+  </div>
+</div>
+
+<!-- Main -->
+<div class="main">
+  <div class="page-header">
+    <div>
+      <h2>אפיונים נכנסים</h2>
+      <p>לקוחות שמילאו את שאלון האפיון</p>
+    </div>
+    <button class="new-link-btn" onclick="copyLink()">+ צור לינק לשליחה</button>
+  </div>
+
+  <div class="stats">
+    <div class="stat-card">
+      <div class="label">אפיונים החודש</div>
+      <div class="value">12</div>
+      <div class="sub">↑ 3 מהחודש שעבר</div>
+    </div>
+    <div class="stat-card">
+      <div class="label">ממתינים לטיפול</div>
+      <div class="value">3</div>
+      <div class="sub" style="color:#f59e0b;">דורש תשומת לב</div>
+    </div>
+    <div class="stat-card">
+      <div class="label">הוקמו השבוע</div>
+      <div class="value">5</div>
+      <div class="sub">זמן ממוצע: 18 דקות</div>
+    </div>
+  </div>
+
+  <div class="table-card">
+    <div class="table-toolbar">
+      <input class="search-box" placeholder="חפש לפי שם עסק או סוג..." oninput="filterTable(this.value)" />
+      <button class="filter-btn">ממתינים בלבד</button>
+      <button class="filter-btn">הכל</button>
+    </div>
+    <table id="main-table">
+      <thead>
+        <tr>
+          <th>עסק</th>
+          <th>תאריך</th>
+          <th>מסלול</th>
+          <th>סטטוס</th>
+          <th>פעולות</th>
+        </tr>
+      </thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Side Panel -->
+<div class="panel-overlay" id="panel-overlay" onclick="closePanel(event)">
+  <div class="panel" onclick="event.stopPropagation()">
+    <div class="panel-header">
+      <div>
+        <h3 id="panel-title">שם העסק</h3>
+        <div style="font-size:13px;color:#888;margin-top:3px" id="panel-meta"></div>
+      </div>
+      <button class="close-btn" onclick="closePanel()">×</button>
+    </div>
+    <div class="panel-body" id="panel-body"></div>
+    <div class="panel-footer">
+      <button class="copy-btn" onclick="copyDoc()">העתק מסמך</button>
+      <button class="done-btn-panel" onclick="markDone()">סמן כהוקם ✓</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const SUBMISSIONS = [
+  {
+    id: 1,
+    name: 'ארונות לוי',
+    type: 'מכירות / אולם תצוגה',
+    date: '11.05.2026',
+    pipeline: 'ליד → שיחה → פגישה → הצ"מ → סגירה',
+    status: 'new',
+    users: ['מנהל', 'מכירות (4 נציגים)'],
+    permissions: 'מנהל רואה הכל, נציג רק את שלו',
+    features: ['תקלוט לידים מפייסבוק/גוגל', 'חלוקה אוטומטית בין נציגים', 'עקיבה אחרי פגישות', 'הצעות מחיר'],
+    stages: ['ליד חדש', 'בשיחה', 'פגישה מתואמת', 'הצעת מחיר נשלחה', 'במשא ומתן', 'סגור — עסקה', 'סגור — אבוד'],
+    fields: ['שם מלא', 'טלפון', 'אימייל', 'מקור ליד', 'מוצר', 'תקציב', 'מועד פגישה', 'נציג אחראי'],
+    automations: ['ליד חדש → SMS אוטומטי ללקוח', 'פגישה מתואמת → תזכורת יום לפני', 'הצ"מ נשלחה → פולאפ ב-48 שעות', 'עסקה נסגרת → התראה ללוגיסטיקה'],
+    integrations: ['Facebook Lead Ads', 'Google Ads', 'Instagram', 'TikTok'],
+    transcript: 'לקוח: מכירה של ארונות אמבטיה\nסוכן: מסלול הלקוח?\nלקוח: ליד → שיחה → פגישה → הצ"מ → סגירה'
+  },
+  {
+    id: 2,
+    name: 'קליניקת ד"ר כהן',
+    type: 'שירות / קליניקה',
+    date: '10.05.2026',
+    pipeline: 'פנייה → תיאום → ביצוע → תשלום',
+    status: 'review',
+    users: ['מנהלת', 'פקידת קבלה', 'מטפלים'],
+    permissions: 'מנהלת רואה הכל, מטפל רק את המטופלים שלו',
+    features: ['תיאום תורים', 'ניהול מטופלים', 'תזכורות SMS', 'גביית תשלומים'],
+    stages: ['פנייה חדשה', 'תור מתואם', 'טיפול בוצע', 'תשלום התקבל', 'מטופל פעיל'],
+    fields: ['שם', 'טלפון', 'אימייל', 'סוג טיפול', 'מטפל', 'מועד תור', 'תשלום'],
+    automations: ['תור חדש → SMS אישור', 'תזכורת 24 שעות לפני', 'לאחר טיפול → בקשת משוב'],
+    integrations: ['אתר הקליניקה', 'WhatsApp'],
+    transcript: 'לקוח: קליניקת פיזיותרפיה\nסוכן: כמה מטפלים?\nלקוח: 3 מטפלים + פקידת קבלה'
+  },
+  {
+    id: 3,
+    name: 'חברת BenTech',
+    type: 'B2B / ייבוא',
+    date: '09.05.2026',
+    pipeline: 'ליד → פגישה → הצ"מ → חוזה → סגירה',
+    status: 'done',
+    users: ['מנהל מכירות', 'נציגי מכירות', 'הנהלת חשבונות'],
+    permissions: 'נציג רואה לקוחות שלו, מנהל רואה הכל',
+    features: ['ניהול עסקאות B2B', 'מסמכים וחוזים', 'מעקב לקוחות קיימים'],
+    stages: ['ליד חדש', 'פגישת הכרות', 'הצ"מ נשלחה', 'חוזה בתהליך', 'לקוח פעיל'],
+    fields: ['חברה', 'איש קשר', 'תפקיד', 'טלפון', 'אימייל', 'ענף', 'שווי עסקה'],
+    automations: ['חוזה נחתם → התראה לחשבות', 'ללא פעילות 30 יום → תזכורת לנציג'],
+    integrations: ['LinkedIn', 'Gmail', 'Google Drive'],
+    transcript: 'לקוח: יבוא ציוד רפואי\nסוכן: ממוצע עסקאות חודשי?\nלקוח: 5-10 עסקאות גדולות'
+  }
+];
+
+let current = null;
+
+const statusLabel = { new: 'ממתין', review: 'בבדיקה', done: 'הוקם' };
+const statusClass = { new: 'status-new', review: 'status-review', done: 'status-done' };
+const dotClass = { new: 'dot-new', review: 'dot-review', done: 'dot-done' };
+
+function renderTable(data) {
+  const tbody = document.getElementById('tbody');
+  tbody.innerHTML = data.map(s => `
+    <tr onclick="openPanel(${s.id})">
+      <td>
+        <div class="business-name">${s.name}</div>
+        <div class="business-type">${s.type}</div>
+      </td>
+      <td style="color:#888;font-size:13px">${s.date}</td>
+      <td style="font-size:13px;color:#555;max-width:180px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${s.pipeline}</td>
+      <td>
+        <span class="status-badge ${statusClass[s.status]}">
+          <span class="dot-status ${dotClass[s.status]}"></span>
+          ${statusLabel[s.status]}
+        </span>
+      </td>
+      <td><button class="action-btn primary" onclick="event.stopPropagation();openPanel(${s.id})">פתח</button></td>
+    </tr>
+  `).join('');
+}
+
+function filterTable(q) {
+  const filtered = SUBMISSIONS.filter(s =>
+    s.name.includes(q) || s.type.includes(q) || s.pipeline.includes(q)
+  );
+  renderTable(filtered);
+}
+
+function openPanel(id) {
+  current = SUBMISSIONS.find(s => s.id === id);
+  if (!current) return;
+
+  document.getElementById('panel-title').textContent = current.name;
+  document.getElementById('panel-meta').textContent = current.type + ' · ' + current.date;
+
+  document.getElementById('panel-body').innerHTML = `
+    <div class="panel-section">
+      <h4>שלבי Pipeline</h4>
+      <div class="pipeline-stages">
+        ${current.stages.map((s, i) => `
+          <div class="stage">
+            <div class="stage-num">${i+1}</div>
+            <span>${s}</span>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+    <div class="panel-section">
+      <h4>שדות מידע</h4>
+      <div class="fields-grid">
+        ${current.fields.map(f => `<div class="field-item">${f}</div>`).join('')}
+      </div>
+    </div>
+    <div class="panel-section">
+      <h4>משתמשים והרשאות</h4>
+      <div style="background:#f9f8f5;border-radius:8px;padding:12px;font-size:13px;color:#444;line-height:1.7">
+        <strong>משתמשים:</strong> ${current.users.join(', ')}<br>
+        <strong>הרשאות:</strong> ${current.permissions}
+      </div>
+    </div>
+    <div class="panel-section">
+      <h4>אוטומציות מומלצות</h4>
+      <div class="automation-list">
+        ${current.automations.map(a => `
+          <div class="automation-item">
+            <span class="auto-icon">⚡</span>
+            <span>${a}</span>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+    <div class="panel-section">
+      <h4>אינטגרציות</h4>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;">
+        ${current.integrations.map(i => `
+          <span style="background:#f0eeff;color:#6366f1;padding:5px 12px;border-radius:20px;font-size:13px;font-weight:500">${i}</span>
+        `).join('')}
+      </div>
+    </div>
+  `;
+
+  document.getElementById('panel-overlay').classList.add('open');
+}
+
+function closePanel(e) {
+  if (!e || e.target === document.getElementById('panel-overlay')) {
+    document.getElementById('panel-overlay').classList.remove('open');
+  }
+}
+
+function copyDoc() {
+  if (!current) return;
+  const text = `הגדרות CRM — ${current.name}
+סוג עסק: ${current.type}
+תאריך אפיון: ${current.date}
+
+שלבי Pipeline:
+${current.stages.map((s,i) => `${i+1}. ${s}`).join('\n')}
+
+שדות מידע:
+${current.fields.join(', ')}
+
+משתמשים: ${current.users.join(', ')}
+הרשאות: ${current.permissions}
+
+אוטומציות:
+${current.automations.map(a => '• ' + a).join('\n')}
+
+אינטגרציות: ${current.integrations.join(', ')}`;
+
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = document.querySelector('.copy-btn');
+    btn.textContent = 'הועתק ✓';
+    setTimeout(() => btn.textContent = 'העתק מסמך', 2000);
+  });
+}
+
+function markDone() {
+  if (!current) return;
+  current.status = 'done';
+  renderTable(SUBMISSIONS);
+  closePanel();
+}
+
+function copyLink() {
+  navigator.clipboard.writeText('https://crm.fixdigital.co.il/onboarding?ref=new');
+  const btn = document.querySelector('.new-link-btn');
+  btn.textContent = 'הלינק הועתק ✓';
+  setTimeout(() => btn.textContent = '+ צור לינק לשליחה', 2000);
+}
+
+renderTable(SUBMISSIONS);
+</script>
+</body>
+</html>
